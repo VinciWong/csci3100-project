@@ -1,0 +1,36 @@
+<%= form_with model: item, class: "card form", local: true do |f| %>
+  <%= render "shared/errors", record: item %>
+
+  <p class="muted">Facility: <strong><%= item.facility&.name %></strong></p>
+
+  <div class="field">
+    <%= f.label :title %>
+    <%= f.text_field :title, required: true, maxlength: 100, placeholder: "e.g. Black umbrella" %>
+  </div>
+  <div class="field">
+    <%= f.label :category %>
+    <%= f.select :category, Item::CATEGORIES, include_blank: "Choose a category" %>
+  </div>
+  <div class="field">
+    <%= f.label :found_on %>
+    <%= f.date_field :found_on, max: Date.current %>
+  </div>
+  <div class="field">
+    <%= f.label :location_found %>
+    <%= f.text_field :location_found, placeholder: "e.g. 2/F reading room" %>
+  </div>
+  <div class="field">
+    <%= f.label :description, "Public description" %>
+    <%= f.text_area :description, rows: 3 %>
+    <small class="muted">Shown in public search. Do not include serial numbers or identifying marks.</small>
+  </div>
+  <div class="field">
+    <%= f.label :private_details %>
+    <%= f.text_area :private_details, rows: 3, placeholder: "Serial number, distinguishing marks, contents..." %>
+    <small class="muted">Only staff of this facility can see this. Use it to check claimants' evidence.</small>
+  </div>
+  <div class="actions">
+    <%= f.submit class: "btn" %>
+    <%= link_to "Cancel", item.persisted? ? item_path(item) : staff_dashboard_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>

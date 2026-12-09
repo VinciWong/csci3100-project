@@ -1,0 +1,38 @@
+<% content_for :title, current_user.staff? ? "Facility claims" : "My claims" %>
+<h1><%= current_user.staff? ? "Claims for #{current_user.facility.name}" : "My claims" %></h1>
+
+<p class="filter-links">
+  <%= link_to "All", claims_path, class: ("active" if @status.nil?) %>
+  <% Claim.statuses.each_key do |s| %>
+    &middot; <%= link_to status_label(s), claims_path(status: s), class: ("active" if @status == s) %>
+  <% end %>
+</p>
+
+<% if @claims.empty? %>
+  <div class="card empty">No claims to show.</div>
+<% else %>
+  <table class="table" id="claims">
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Facility</th>
+        <% if current_user.staff? %><th>Claimant</th><% end %>
+        <th>Submitted</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @claims.each do |claim| %>
+        <tr id="<%= dom_id(claim) %>">
+          <td><%= link_to claim.item.title, claim.item %></td>
+          <td><%= claim.item.facility.name %></td>
+          <% if current_user.staff? %><td><%= claim.claimant.name %></td><% end %>
+          <td><%= l(claim.created_at.to_date, format: :long) %></td>
+          <td><%= status_badge(claim.status) %></td>
+          <td><%= link_to "View", claim_path(claim) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

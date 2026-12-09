@@ -1,0 +1,28 @@
+# Render Blueprint: one web service + one PostgreSQL database (free tier).
+databases:
+  - name: lostfound-db
+    plan: free
+    databaseName: lostfound
+    user: lostfound
+
+services:
+  - type: web
+    name: cuhk-lost-and-found
+    runtime: ruby
+    plan: free
+    buildCommand: "./bin/render-build.sh"
+    startCommand: "bundle exec puma -C config/puma.rb"
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lostfound-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: RAILS_ENV
+        value: production
+      - key: BUNDLE_WITHOUT
+        value: "development:test"
+      - key: WEB_CONCURRENCY
+        value: 0

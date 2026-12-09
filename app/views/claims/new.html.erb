@@ -1,0 +1,21 @@
+<% content_for :title, "Claim #{@item.title}" %>
+<p><%= link_to "← Back to item", item_path(@item) %></p>
+<h1>Claim: <%= @item.title %></h1>
+<p class="muted"><%= @item.facility.name %> &middot; found <%= @item.found_on.to_fs(:long) %></p>
+
+<%= form_with model: [@item, @claim], class: "card form", local: true do |f| %>
+  <%= render "shared/errors", record: @claim %>
+  <div class="field">
+    <%= f.label :evidence, "Proof of ownership" %>
+    <%= f.text_area :evidence, rows: 5, placeholder: "Describe details only the owner would know: serial number, contents, marks, where and when you lost it..." %>
+    <small class="muted">Private: only you and staff of <%= @item.facility.name %> can see this.</small>
+  </div>
+  <div class="field">
+    <%= f.label :contact_details %>
+    <%= f.text_field :contact_details, placeholder: "Email or phone number" %>
+    <small class="muted">Private: used only by facility staff to arrange collection.</small>
+  </div>
+  <div class="actions">
+    <%= f.submit "Submit claim", class: "btn" %>
+  </div>
+<% end %>

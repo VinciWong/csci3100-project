@@ -1,0 +1,26 @@
+<div class="claim-row" id="<%= dom_id(claim) %>">
+  <div class="claim-head">
+    <strong><%= claim.claimant.name %></strong>
+    <%= status_badge(claim.status) %>
+    <span class="muted small">submitted <%= time_ago_in_words(claim.created_at) %> ago</span>
+  </div>
+  <dl class="details compact">
+    <dt>Evidence</dt><dd><%= simple_format(claim.evidence) %></dd>
+    <dt>Contact</dt><dd><%= claim.contact_details %></dd>
+    <% if claim.decision_note.present? %>
+      <dt>Decision note</dt><dd><%= claim.decision_note %></dd>
+    <% end %>
+  </dl>
+  <% if policy(claim).approve? %>
+    <div class="review-actions">
+      <%= form_with url: approve_claim_path(claim), method: :patch, local: true, class: "inline" do |f| %>
+        <%= f.text_field :decision_note, placeholder: "Note (optional)", id: "approve_note_#{claim.id}" %>
+        <%= f.submit "Approve", class: "btn btn-small", id: "approve_claim_#{claim.id}" %>
+      <% end %>
+      <%= form_with url: reject_claim_path(claim), method: :patch, local: true, class: "inline" do |f| %>
+        <%= f.text_field :decision_note, placeholder: "Reason (optional)", id: "reject_note_#{claim.id}" %>
+        <%= f.submit "Reject", class: "btn btn-small btn-danger", id: "reject_claim_#{claim.id}" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

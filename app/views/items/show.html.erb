@@ -1,0 +1,60 @@
+<% content_for :title, @item.title %>
+<p><%= link_to "← Back to search", items_path %></p>
+
+<section class="card">
+  <div class="title-row">
+    <h1><%= @item.title %></h1>
+    <%= status_badge(@item.status) %>
+  </div>
+
+  <dl class="details">
+    <dt>Facility</dt><dd><%= @item.facility.name %></dd>
+    <dt>Category</dt><dd><%= @item.category %></dd>
+    <dt>Date found</dt><dd><%= @item.found_on.to_fs(:long) %></dd>
+    <% if @item.location_found.present? %>
+      <dt>Where found</dt><dd><%= @item.location_found %></dd>
+    <% end %>
+    <dt>Description</dt><dd><%= simple_format(@item.description) %></dd>
+    <% if @item.collected? && @item.collected_at %>
+      <dt>Collected</dt><dd><%= l(@item.collected_at, format: :long) %></dd>
+    <% end %>
+  </dl>
+
+  <% if policy(@item).view_private_details? %>
+    <div class="private-box">
+      <h3>Private details <small>(staff of <%= @item.facility.name %> only)</small></h3>
+      <%= simple_format(@item.private_details.presence || "None recorded.") %>
+      <p class="muted small">Logged by <%= @item.logged_by.name %> on <%= l(@item.created_at.to_date, format: :long) %></p>
+    </div>
+  <% end %>
+
+  <div class="actions">
+    <% if policy(@item).update? %>
+      <%= link_to "Edit item", edit_item_path(@item), class: "btn btn-secondary" %>
+    <% end %>
+    <% if policy(@item).confirm_collection? && @item.claim_pending? && @item.approved_claim %>
+      <%= button_to "Confirm collection", confirm_collection_item_path(@item), method: :patch, class: "btn" %>
+    <% end %>
+
+    <% if @my_claim %>
+      <p>You claimed this item &mdash; <%= link_to "view your claim (#{status_label(@my_claim.status)})", claim_path(@my_claim) %>.</p>
+    <% elsif current_user.nil? && @item.open_for_claims? %>
+      <p><%= link_to "Sign in to claim this item", new_user_session_path %></p>
+    <% elsif current_user&.claimant? && @item.open_for_claims? %>
+      <%= link_to "Claim this item", new_item_claim_path(@item), class: "btn" %>
+    <% elsif current_user&.claimant? %>
+      <p class="muted">This item can no longer be claimed.</p>
+    <% end %>
+  </div>
+</section>
+
+<% if @claims %>
+  <section class="card">
+    <h2>Claims (<%= @claims.size %>)</h2>
+    <% if @claims.empty? %>
+      <p class="muted">No claims yet.</p>
+    <% else %>
+      <%= render partial: "claims/review_row", collection: @claims, as: :claim %>
+    <% end %>
+  </section>
+<% end %>

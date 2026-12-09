@@ -1,0 +1,10 @@
+en:
+  activerecord:
+    attributes:
+      item:
+        found_on: "Date found"
+        location_found: "Where found"
+        private_details: "Private details"
+      claim:
+        evidence: "Ownership evidence"
+        contact_details: "Contact details"

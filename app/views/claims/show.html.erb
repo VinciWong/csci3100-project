@@ -1,0 +1,33 @@
+<% content_for :title, "Claim ##{@claim.id}" %>
+<p><%= link_to "← All claims", claims_path %></p>
+
+<section class="card">
+  <div class="title-row">
+    <h1>Claim for <%= link_to @claim.item.title, @claim.item %></h1>
+    <%= status_badge(@claim.status) %>
+  </div>
+  <dl class="details">
+    <dt>Facility</dt><dd><%= @claim.item.facility.name %></dd>
+    <dt>Item status</dt><dd><%= status_label(@claim.item.status) %></dd>
+    <dt>Claimant</dt><dd><%= @claim.claimant.name %></dd>
+    <dt>Submitted</dt><dd><%= l(@claim.created_at, format: :long) %></dd>
+    <dt>Ownership evidence</dt><dd><%= simple_format(@claim.evidence) %></dd>
+    <dt>Contact details</dt><dd><%= @claim.contact_details %></dd>
+    <% if @claim.reviewed_at %>
+      <dt>Reviewed</dt><dd><%= l(@claim.reviewed_at, format: :long) %> by <%= @claim.reviewed_by&.name %></dd>
+    <% end %>
+    <% if @claim.decision_note.present? %>
+      <dt>Decision note</dt><dd><%= @claim.decision_note %></dd>
+    <% end %>
+  </dl>
+  <% if @claim.approved? && @claim.item.claim_pending? && current_user == @claim.claimant %>
+    <p class="flash flash-notice">Your claim was approved. Please visit <%= @claim.item.facility.name %> to collect the item.</p>
+  <% end %>
+</section>
+
+<% if policy(@claim).approve? %>
+  <section class="card">
+    <h2>Review</h2>
+    <%= render "claims/review_row", claim: @claim %>
+  </section>
+<% end %>

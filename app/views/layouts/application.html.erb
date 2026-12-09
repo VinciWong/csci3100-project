@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= content_for(:title).presence || "CUHK Lost & Found (course demo)" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application" %>
+  </head>
+
+  <body>
+    <div class="demo-banner" role="note">
+      CSCI3100 course demonstration only &mdash; not an official CUHK service. All data is fictional.
+    </div>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <%= link_to "Lost & Found", root_path, class: "brand" %>
+        <nav class="main-nav">
+          <%= nav_link "Search items", items_path %>
+          <% if user_signed_in? %>
+            <% if current_user.staff? %>
+              <%= nav_link "Dashboard", staff_dashboard_path %>
+              <%= nav_link "Log item", new_item_path %>
+              <%= nav_link "Facility claims", claims_path %>
+            <% else %>
+              <%= nav_link "My claims", claims_path %>
+            <% end %>
+          <% end %>
+        </nav>
+        <div class="account">
+          <% if user_signed_in? %>
+            <span class="who">
+              <%= current_user.name %>
+              <small>(<%= current_user.staff? ? "Staff, #{current_user.facility.name}" : "Claimant" %>)</small>
+            </span>
+            <%= button_to "Sign out", destroy_user_session_path, method: :delete, class: "btn btn-link" %>
+          <% else %>
+            <%= link_to "Sign in", new_user_session_path %>
+            <%= link_to "Register", new_user_registration_path, class: "btn btn-small" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <% flash.each do |type, message| %>
+        <div class="flash flash-<%= type %>" role="<%= type.to_s == "alert" ? "alert" : "status" %>"><%= message %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="container footer">
+      Course project for CSCI3100 &middot; Synthetic demo data only
+    </footer>
+  </body>
+</html>

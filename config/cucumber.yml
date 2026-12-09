@@ -1,0 +1,2 @@
+default: --format pretty --strict features
+ci: --format progress --strict features
