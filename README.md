@@ -11,8 +11,6 @@ staff review.
 | **Member** | Wong Wan Chi (solo) |
 | **Topic** | Option B: Lost and found for CUHK facilities |
 | **Deployed URL** | `https://cuhk-lost-and-found.onrender.com` |
-| **CI run for submitted version** | `https://github.com/VinciWong/csci3100-project/actions/runs/<id>` ← *fill in* |
-| **Graded commit SHA** | *fill in* |
 
 ## Runtime versions
 
