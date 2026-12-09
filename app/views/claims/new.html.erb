@@ -1,21 +1,39 @@
 <% content_for :title, "Claim #{@item.title}" %>
-<p><%= link_to "← Back to item", item_path(@item) %></p>
-<h1>Claim: <%= @item.title %></h1>
-<p class="muted"><%= @item.facility.name %> &middot; found <%= @item.found_on.to_fs(:long) %></p>
+<p class="crumb"><%= link_to "← Back to item", item_path(@item) %></p>
 
-<%= form_with model: [@item, @claim], class: "card form", local: true do |f| %>
-  <%= render "shared/errors", record: @claim %>
-  <div class="field">
-    <%= f.label :evidence, "Proof of ownership" %>
-    <%= f.text_area :evidence, rows: 5, placeholder: "Describe details only the owner would know: serial number, contents, marks, where and when you lost it..." %>
-    <small class="muted">Private: only you and staff of <%= @item.facility.name %> can see this.</small>
-  </div>
-  <div class="field">
-    <%= f.label :contact_details %>
-    <%= f.text_field :contact_details, placeholder: "Email or phone number" %>
-    <small class="muted">Private: used only by facility staff to arrange collection.</small>
-  </div>
-  <div class="actions">
-    <%= f.submit "Submit claim", class: "btn" %>
-  </div>
-<% end %>
+<div class="split">
+  <%= form_with model: [@item, @claim], class: "card form", local: true do |f| %>
+    <div class="title-row">
+      <%= item_tile(@item) %>
+      <div>
+        <h1>Claim: <%= @item.title %></h1>
+        <div class="item-meta"><%= @item.facility.name %> &middot; found <%= @item.found_on.to_fs(:long) %></div>
+      </div>
+    </div>
+    <%= render "shared/errors", record: @claim %>
+    <div class="field spaced">
+      <%= f.label :evidence, "Proof of ownership" %>
+      <%= f.text_area :evidence, rows: 5, placeholder: "Details only the owner would know..." %>
+      <small class="muted">Private &mdash; only you and staff of <%= @item.facility.name %> can see this.</small>
+    </div>
+    <div class="field">
+      <%= f.label :contact_details %>
+      <%= f.text_field :contact_details, placeholder: "Email or phone number" %>
+      <small class="muted">Used only to arrange collection.</small>
+    </div>
+    <div class="actions">
+      <%= f.submit "Submit claim", class: "btn" %>
+    </div>
+  <% end %>
+
+  <aside class="card side tips">
+    <h3>What makes good proof?</h3>
+    <ul>
+      <li>A serial number, engraving or name inside</li>
+      <li>Stickers, scratches or other marks</li>
+      <li>What was inside (cards, receipts, keys)</li>
+      <li>When and where you lost it</li>
+    </ul>
+    <p class="muted small">Staff compare your answer with private notes they took when the item was handed in.</p>
+  </aside>
+</div>

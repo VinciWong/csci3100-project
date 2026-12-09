@@ -38,6 +38,38 @@ module ApplicationHelper
     end
   end
 
+  # Coloured letter tile shown on item cards, item pages and the dashboard.
+  def item_tile(item)
+    tag.span(item.title.to_s.strip.first.to_s.upcase.presence || "?",
+             class: "tile", style: "--c: #{category_color(item.category)}", "aria-hidden": true)
+  end
+
+  ITEM_STEPS = [
+    [ "available", "Logged by staff and waiting for its owner" ],
+    [ "claim_pending", "Claims are being checked by facility staff" ],
+    [ "collected", "Returned to its owner" ]
+  ].freeze
+
+  # Progress tracker: Available -> Claim pending -> Collected.
+  def item_steps(item)
+    current = ITEM_STEPS.index { |status, _| status == item.status }
+    items = ITEM_STEPS.each_with_index.map do |(status, hint), n|
+      state = if n < current then "done" elsif n == current then "now" end
+      tag.li(class: state) do
+        safe_join([
+          tag.span(n < current ? "✓" : (n + 1).to_s, class: "step-dot"),
+          tag.b(status_label(status)),
+          tag.small(hint)
+        ])
+      end
+    end
+    tag.ol(safe_join(items), class: "steps", "aria-label": "Item progress")
+  end
+
+  def initials(name)
+    name.to_s.split.map { |w| w[0] }.first(2).join.upcase
+  end
+
   def nav_link(label, path)
     link_to label, path, class: ("active" if current_page?(path))
   end

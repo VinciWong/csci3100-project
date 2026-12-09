@@ -8,6 +8,8 @@ class ItemsController < ApplicationController
     @facilities = Facility.ordered
     @filters = search_params
     @items = Item.search(@filters).includes(:facility).recent_first
+    @open_count = Item.where(status: Item::PUBLIC_STATUSES).count
+    @returned_count = Item.collected.count
   end
 
   def show

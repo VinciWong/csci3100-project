@@ -1,55 +1,55 @@
 <% content_for :title, "#{@facility.name} dashboard" %>
-<section class="page-head">
-  <h1><%= @facility.name %></h1>
-  <p class="muted">Staff dashboard &middot; you only see this facility's items and claims.</p>
-  <%= link_to "Log a found item", new_item_path, class: "btn" %>
-</section>
+<div class="dash-head">
+  <div>
+    <h1><%= @facility.name %></h1>
+    <p class="muted">Staff dashboard &middot; you only see this facility&rsquo;s items and claims.</p>
+  </div>
+  <%= link_to "+ Log a found item", new_item_path, class: "btn" %>
+</div>
 
 <div class="stats">
   <% Item.statuses.each_key do |s| %>
-    <%= link_to staff_dashboard_path(status: s), class: "stat card #{'active' if @status == s}" do %>
+    <%= link_to staff_dashboard_path(status: (s unless @status == s)), class: "stat stat-#{s.dasherize} #{'active' if @status == s}" do %>
       <span class="stat-num"><%= @counts.fetch(s, 0) %></span>
       <span class="stat-label"><%= status_label(s) %></span>
     <% end %>
   <% end %>
 </div>
 
-<section class="card">
-  <h2>Claims awaiting review (<%= @pending_claims.size %>)</h2>
-  <% if @pending_claims.empty? %>
-    <p class="muted">Nothing to review.</p>
-  <% else %>
-    <ul class="plain-list" id="pending-claims">
-      <% @pending_claims.each do |claim| %>
-        <li id="<%= dom_id(claim) %>">
-          <%= link_to claim.item.title, claim.item %> &mdash; claimed by <%= claim.claimant.name %>,
-          <%= time_ago_in_words(claim.created_at) %> ago
-        </li>
-      <% end %>
-    </ul>
-  <% end %>
-</section>
-
-<section class="card">
-  <h2>
-    Items <%= "(#{status_label(@status)})" if @status %>
-    <% if @status %><small><%= link_to "show all", staff_dashboard_path %></small><% end %>
-  </h2>
-  <% if @items.empty? %>
-    <p class="muted">No items.</p>
-  <% else %>
-    <table class="table" id="facility-items">
-      <thead><tr><th>Item</th><th>Category</th><th>Date found</th><th>Status</th></tr></thead>
-      <tbody>
+<div class="split">
+  <section class="card">
+    <h2>
+      Items<%= " · #{status_label(@status)}" if @status %>
+      <% if @status %><small><%= link_to "show all", staff_dashboard_path %></small><% end %>
+    </h2>
+    <% if @items.empty? %>
+      <p class="muted">No items.</p>
+    <% else %>
+      <div class="rows" id="facility-items">
         <% @items.each do |item| %>
-          <tr id="<%= dom_id(item) %>">
-            <td><%= link_to item.title, item %></td>
-            <td><%= item.category %></td>
-            <td><%= item.found_on.to_fs(:long) %></td>
-            <td><%= status_badge(item.status) %></td>
-          </tr>
+          <%= link_to item_path(item), class: "row", id: dom_id(item) do %>
+            <%= item_tile(item) %>
+            <span class="row-main"><b><%= item.title %></b><small class="muted"><%= item.category %> &middot; found <%= item.found_on.to_fs(:long) %></small></span>
+            <%= status_badge(item.status) %>
+          <% end %>
         <% end %>
-      </tbody>
-    </table>
-  <% end %>
-</section>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="card side">
+    <h2>To review <em class="count"><%= @pending_claims.size %></em></h2>
+    <% if @pending_claims.empty? %>
+      <p class="muted">All caught up.</p>
+    <% else %>
+      <ul class="plain-list" id="pending-claims">
+        <% @pending_claims.each do |claim| %>
+          <li id="<%= dom_id(claim) %>">
+            <%= link_to item_path(claim.item) do %><b><%= claim.item.title %></b><% end %>
+            <small class="muted">claimed by <%= claim.claimant.name %>, <%= time_ago_in_words(claim.created_at) %> ago</small>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

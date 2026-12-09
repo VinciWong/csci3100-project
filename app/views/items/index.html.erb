@@ -1,84 +1,105 @@
-<% content_for :title, "Search found items" %>
-<section class="page-head">
-  <h1>Found items</h1>
-  <p class="muted">Lost something on campus? Search items logged by facility staff. Sign in to submit a claim.</p>
-</section>
+<% content_for :title, "Find lost items" %>
+<% active_filters = %i[facility_id category status found_within].count { |k| @filters[k].present? } %>
 
-<%= form_with url: items_path, method: :get, class: "filters card", local: true do |f| %>
-  <div class="filter-row">
-    <%= label_tag :q, "Keyword", class: "filter-label" %>
-    <div class="filter-control"><%= search_field_tag :q, @filters[:q], placeholder: "e.g. umbrella, blue, calculator" %></div>
-  </div>
-  <div class="filter-row">
-    <div class="filter-label">Facility</div>
-    <div class="chips">
-      <%= filter_chip :facility_id, "", "All", @filters[:facility_id] %>
-      <% @facilities.each do |facility| %>
-        <%= filter_chip :facility_id, facility.id, facility.name, @filters[:facility_id] %>
-      <% end %>
+<%= form_with url: items_path, method: :get, local: true, class: "search-form" do |f| %>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Lost something on campus?</h1>
+      <p>Search items handed in at CUHK facilities. Found yours? Sign in, prove it&rsquo;s yours, and pick it up.</p>
+      <div class="big-search" role="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <%= search_field_tag :q, @filters[:q], placeholder: "Try “umbrella”, “wallet”, “calculator”", "aria-label": "Keyword" %>
+        <%= button_tag "Search", type: "submit", name: nil, class: "btn btn-gold" %>
+      </div>
+      <div class="hero-stats">
+        <span><b><%= @open_count %></b> items waiting for owners</span>
+        <span><b><%= @returned_count %></b> returned</span>
+        <span><b><%= @facilities.size %></b> facilities</span>
+      </div>
     </div>
-  </div>
-  <div class="filter-row">
-    <div class="filter-label">Category</div>
-    <div class="chips">
-      <%= filter_chip :category, "", "All", @filters[:category] %>
-      <% Item::CATEGORIES.each do |category| %>
-        <%= filter_chip :category, category, category, @filters[:category], dot: category_color(category) %>
-      <% end %>
+    <ol class="how">
+      <li><span>1</span><div><b>Search</b><small>Filter by facility, category or date</small></div></li>
+      <li><span>2</span><div><b>Claim with proof</b><small>Describe details only the owner knows</small></div></li>
+      <li><span>3</span><div><b>Collect</b><small>Staff approve, you pick it up at the counter</small></div></li>
+    </ol>
+  </section>
+
+  <details class="card filters" <%= "open" if active_filters.positive? %>>
+    <summary>
+      <span>Filters<% if active_filters.positive? %> <em class="count"><%= active_filters %></em><% end %></span>
+      <small class="muted">Facility, category, status, date found</small>
+    </summary>
+    <div class="filter-body">
+      <div class="filter-row">
+        <div class="filter-label">Facility</div>
+        <div class="chip-row">
+          <%= filter_chip :facility_id, "", "All", @filters[:facility_id] %>
+          <% @facilities.each do |facility| %>
+            <%= filter_chip :facility_id, facility.id, facility.name, @filters[:facility_id] %>
+          <% end %>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">Category</div>
+        <div class="chip-row">
+          <%= filter_chip :category, "", "All", @filters[:category] %>
+          <% Item::CATEGORIES.each do |category| %>
+            <%= filter_chip :category, category, category, @filters[:category], dot: category_color(category) %>
+          <% end %>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">Status</div>
+        <div class="chip-row">
+          <%= filter_chip :status, "", "All open", @filters[:status] %>
+          <% Item.statuses.each_key do |status| %>
+            <%= filter_chip :status, status, status_label(status), @filters[:status] %>
+          <% end %>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-label">Date found</div>
+        <div class="chip-row">
+          <%= filter_chip :found_within, "", "Any time", @filters[:found_within] %>
+          <% Item::FOUND_WITHIN.each do |value, label| %>
+            <%= filter_chip :found_within, value, label, @filters[:found_within] %>
+          <% end %>
+        </div>
+      </div>
     </div>
-  </div>
-  <div class="filter-row">
-    <div class="filter-label">Status</div>
-    <div class="chips">
-      <%= filter_chip :status, "", "All open", @filters[:status] %>
-      <% Item.statuses.each_key do |status| %>
-        <%= filter_chip :status, status, status_label(status), @filters[:status] %>
+    <div class="filter-bar">
+      <%= link_to items_path, class: "btn-ghost dark" do %>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        Reset
       <% end %>
+      <%= button_tag "Apply filters", type: "submit", name: nil, class: "btn" %>
     </div>
-  </div>
-  <div class="filter-row">
-    <div class="filter-label">Date found</div>
-    <div class="chips">
-      <%= filter_chip :found_within, "", "Any time", @filters[:found_within] %>
-      <% Item::FOUND_WITHIN.each do |value, label| %>
-        <%= filter_chip :found_within, value, label, @filters[:found_within] %>
-      <% end %>
-    </div>
-  </div>
-  <div class="filter-bar">
-    <%= link_to items_path, class: "filter-reset" do %>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-      Reset
-    <% end %>
-    <%= button_tag "Search", type: "submit", name: nil, class: "filter-search" %>
-  </div>
+  </details>
 <% end %>
 
-<p class="muted result-count"><%= pluralize(@items.size, "item") %> found</p>
+<div class="results-head">
+  <h2><%= @filters[:q].present? ? "Results for “#{@filters[:q]}”" : "Recently found" %></h2>
+  <span class="muted"><%= pluralize(@items.size, "item") %> found</span>
+</div>
 
 <% if @items.empty? %>
-  <div class="card empty">No items match your search.</div>
+  <div class="card empty">
+    <b>No items match your search.</b>
+    <p class="muted">Try fewer filters, or check again tomorrow &mdash; staff log new items every day.</p>
+    <%= link_to "Clear filters", items_path, class: "btn btn-secondary" %>
+  </div>
 <% else %>
-  <table class="table" id="items">
-    <thead>
-      <tr>
-        <th>Item</th>
-        <th>Category</th>
-        <th>Facility</th>
-        <th>Date found</th>
-        <th>Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% @items.each do |item| %>
-        <tr id="<%= dom_id(item) %>">
-          <td><%= link_to item.title, item %><div class="muted small"><%= truncate(item.description, length: 80) %></div></td>
-          <td><%= item.category %></td>
-          <td><%= item.facility.name %></td>
-          <td><%= item.found_on.to_fs(:long) %></td>
-          <td><%= status_badge(item.status) %></td>
-        </tr>
+  <div class="item-cards" id="items">
+    <% @items.each do |item| %>
+      <%= link_to item_path(item), class: "item-card", id: dom_id(item) do %>
+        <%= item_tile(item) %>
+        <span class="item-body">
+          <span class="item-title"><%= item.title %></span>
+          <span class="item-meta"><%= item.facility.name %> &middot; <%= item.category %></span>
+          <span class="item-desc"><%= item.description %></span>
+          <span class="item-foot"><%= status_badge(item.status) %><span>Found <%= item.found_on.to_fs(:long) %></span></span>
+        </span>
       <% end %>
-    </tbody>
-  </table>
+    <% end %>
+  </div>
 <% end %>
