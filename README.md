@@ -12,6 +12,7 @@ staff review.
 | **Topic** | Option B: Lost and found for CUHK facilities |
 | **Deployed URL** | `https://cuhk-lost-and-found.onrender.com` |
 | **Commit SHA** | 322001b79d9ec53ccc1aff468036a3ffd449f69f |
+| **Demo Video** | `https://canva.link/oovxk461adnt8rb` |
 
 ## Runtime versions
 
