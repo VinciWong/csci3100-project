@@ -12,16 +12,16 @@ jobs:
       RAILS_ENV: test
       CI: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: .ruby-version
+          ruby-version: "3.3"
           bundler-cache: true
 
       - name: Prepare database
-        run: bin/rails db:create db:schema:load 2>/dev/null || bin/rails db:create db:migrate
+        run: bin/rails db:create db:schema:load
 
       - name: RSpec (models, policies, requests)
         run: bundle exec rspec
@@ -31,7 +31,8 @@ jobs:
 
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: coverage
           path: coverage/
+          if-no-files-found: ignore
