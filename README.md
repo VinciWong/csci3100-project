@@ -11,7 +11,7 @@ staff review.
 | **Member** | Wong Wan Chi (solo) |
 | **Topic** | Option B: Lost and found for CUHK facilities |
 | **Deployed URL** | `https://cuhk-lost-and-found.onrender.com` |
-| **Commit SHA** | 322001b79d9ec53ccc1aff468036a3ffd449f69f |
+| **Commit SHA** | 35abcfd9c5cd1fb51a4fd9f194648c013293144f |
 | **Demo Video** | `https://canva.link/oovxk461adnt8rb` |
 
 ## Runtime versions
@@ -119,7 +119,7 @@ open coverage/index.html   # merged RSpec + Cucumber coverage
 | `features/*.feature` | BDD scenarios for stories 1–3 including invalid actions and cross-facility access |
 
 **Coverage.** Measured with SimpleCov (line + branch) over `app/`, merging the RSpec and Cucumber runs
-(`.simplecov`). Target ≥ 80%. Reported result for the submitted version: **`98.17%`**
+(`.simplecov`). Target ≥ 80%. Reported result for the submitted version: **`98.25%`**
 CI uploads the HTML report as the `coverage` artifact on every run.
 
 ## Continuous integration
